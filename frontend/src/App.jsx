@@ -512,18 +512,6 @@ export default function App() {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={checkHealth}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border cursor-pointer ${
-                isDark ? 'bg-purple-950/50 border-purple-400/20' : 'bg-purple-50 border-purple-200 text-slate-800'
-              }`}
-            >
-              {health === 'connected' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
-              {health === 'error' && <XCircle className="w-3.5 h-3.5 text-rose-500" />}
-              {health === 'checking' && <RefreshCw className="w-3.5 h-3.5 text-violet-500 animate-spin" />}
-              <span>{health === 'connected' ? t.online : health === 'error' ? t.offline : t.checking}</span>
-            </button>
-
-            <button
               onClick={() => setLang((prev) => (prev === 'en' ? 'ar' : 'en'))}
               className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
                 isDark
