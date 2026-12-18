@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum LinkStatus {
+  PENDING
+  ACTIVE
+  BROKEN
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         Role         @default(USER)
+  createdAt    DateTime     @default(now())
+  collections  Collection[]
+  links        Link[]
+  reports      Report[]
+}
+
+model Collection {
+  id        String   @id @default(cuid())
+  name      String
+  color     String   @default("#ef4444")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  links     Link[]
+  createdAt DateTime @default(now())
+}
+
+model Link {
+  id           String      @id @default(cuid())
+  originalUrl  String
+  shortCode    String      @unique
+  title        String?
+  description  String?
+  previewImage String?
+  tags         String[]
+  notes        String?
+  isFavorite   Boolean     @default(false)
+  status       LinkStatus  @default(PENDING)
+  httpStatus   Int?
+  lastChecked  DateTime?
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collectionId String?
+  collection   Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  clicks       Click[]
+  reports      Report[]
+  createdAt    DateTime    @default(now())
+}
+
+model Click {
+  id        String   @id @default(cuid())
+  linkId    String
+  link      Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  referrer  String?
+  userAgent String?
+  clickedAt DateTime @default(now())
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  reason    String
+  status    String   @default("OPEN")
+  linkId    String
+  link      Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
